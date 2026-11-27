@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="사전연명의료의향서 3분 안내">
+  <title>처음 듣는 연명의료</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --sky:#edf4f6; --paper:#fffdf9; --ink:#19383b; --muted:#567075; --teal:#145c60; --teal-dark:#0d4649; --line:#d7e4e3; --yellow:#f5c85a; --soft:#f3f8f7; --coral:#fbf1eb; }
+    * { box-sizing:border-box; }
+    html { background:#dfecef; }
+    body { margin:0; color:var(--ink); background:linear-gradient(180deg,#e9f2f5 0%,#f7f4ed 100%); font-family:"Noto Sans KR",system-ui,sans-serif; line-height:1.7; min-height:100svh; }
+    button, a { font:inherit; }
+    button { cursor:pointer; }
+    .app { width:min(100%,480px); min-height:100svh; margin:auto; background:rgba(255,253,249,.88); box-shadow:0 0 30px rgba(24,61,67,.08); display:flex; flex-direction:column; }
+    header { padding:18px 20px 12px; background:rgba(255,253,249,.8); }
+    .brand { font-family:"Gowun Batang",serif; font-size:18px; font-weight:700; letter-spacing:-.04em; }
+    .steps { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:12px; color:#83989a; font-size:11px; text-align:center; white-space:nowrap; }
+    .step.active { color:var(--teal); font-weight:700; }
+    .progress { height:4px; margin-top:7px; border-radius:99px; overflow:hidden; background:#dfebea; }
+    .progress > i { display:block; height:100%; width:0; background:var(--yellow); border-radius:inherit; transition:width .35s ease; }
+    main { flex:1; padding:10px 20px 112px; }
+    .screen { display:none; animation:rise .28s ease; }
+    .screen.active { display:block; }
+    @keyframes rise { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+    .visual { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:18px; background:#dbeaec; margin:4px 0 25px; }
+    .visual img { display:block; width:100%; height:100%; object-fit:cover; }
+    .visual img.is-broken { display:none; }
+    .visual .fallback { display:none; position:absolute; inset:0; place-items:center; background:linear-gradient(135deg,#dcecef,#f6eee5); }
+    .visual img.is-broken + .fallback { display:grid; }
+    .fallback svg { width:52%; height:52%; opacity:.8; }
+    .eyebrow { margin:0 0 9px; color:#4d777b; font-size:14px; font-weight:600; }
+    h1,h2 { font-family:"Gowun Batang",serif; letter-spacing:-.055em; line-height:1.42; }
+    h1 { margin:0 0 13px; font-size:31px; }
+    h2 { margin:0 0 17px; font-size:25px; }
+    p { margin:0 0 14px; word-break:keep-all; }
+    .lead { font-size:17px; font-weight:600; line-height:1.65; }
+    .notice, .footnote { color:var(--muted); font-size:13px; line-height:1.7; }
+    .notice { margin-top:18px; padding:14px; border-radius:12px; background:var(--coral); }
+    .meta { margin:22px 0 10px; padding:14px 16px; border:1px solid var(--line); border-radius:13px; color:#47666a; font-size:13px; line-height:1.8; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+    .chip { padding:6px 10px; border:1px solid #b9d0ce; border-radius:999px; background:#fbfefd; font-size:13px; line-height:1.45; }
+    .chip.dotted { border-style:dashed; }
+    ul { margin:0 0 17px; padding:0; list-style:none; }
+    li { position:relative; padding-left:16px; margin-bottom:12px; word-break:keep-all; }
+    li::before { content:"·"; position:absolute; left:2px; color:var(--teal); font-weight:700; }
+    .caption { margin-top:26px; padding:16px; border:1px solid #c8ddda; border-radius:14px; background:var(--soft); }
+    .caption-head { margin-bottom:10px; color:var(--teal); font-size:13px; font-weight:700; }
+    .narration-controls { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+    .narration-controls button { border:1px solid #98bbb8; border-radius:999px; padding:5px 9px; color:var(--teal); background:#fff; font-size:12px; }
+    .narration-controls button.sound { color:#fff; border-color:var(--teal); background:var(--teal); }
+    .narration-controls button:disabled { cursor:not-allowed; opacity:.45; }
+    .caption p { margin:0 0 8px; padding:2px 4px; border-radius:4px; font-size:13px; line-height:1.72; transition:background .2s,opacity .2s; }
+    .caption p.read { opacity:.45; }
+    .caption p.reading { color:#143f40; background:#ffe79b; opacity:1; font-weight:600; }
+    .caption p:last-child { margin-bottom:0; }
+    .bottom { position:fixed; z-index:2; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,480px); display:flex; gap:9px; padding:13px 20px max(13px,env(safe-area-inset-bottom)); border-top:1px solid rgba(199,217,215,.7); background:rgba(255,253,249,.94); backdrop-filter:blur(8px); }
+    .nav { min-height:51px; border:0; border-radius:13px; font-weight:700; }
+    .prev { flex:0 0 96px; color:var(--teal); border:1px solid #a9c5c3; background:#fff; }
+    .next { flex:1; color:#fff; background:var(--teal); }
+    .next:disabled { cursor:not-allowed; color:#8ba09f; background:#d9e4e3; }
+    .prev.only-hidden { display:none; }
+    .quiz-intro { color:var(--muted); font-size:14px; }
+    .question { margin:20px 0; padding:18px; border:1px solid var(--line); border-radius:15px; background:#fff; }
+    .q-number { display:block; margin-bottom:8px; color:#3f7476; font-size:12px; font-weight:700; }
+    .q-text { font-size:16px; font-weight:600; line-height:1.65; }
+    .choices { display:flex; gap:8px; margin-top:15px; }
+    .choice { flex:1; min-height:42px; border:1px solid #aac8c6; border-radius:10px; color:var(--teal); background:#fff; font-weight:700; }
+    .choice:disabled { cursor:default; }
+    .choice.correct { color:#fff; border-color:var(--teal); background:var(--teal); }
+    .choice.wrong { color:#8a5550; border-color:#e4bbb5; background:#fff2f0; }
+    .answer { display:none; margin:14px 0 0; padding-top:13px; border-top:1px solid var(--line); font-size:13px; line-height:1.7; }
+    .answer.show { display:block; }
+    .answer strong { color:var(--teal); }
+    .result { display:none; margin:6px 0 18px; padding:16px; border-radius:14px; background:#edf7f4; font-size:14px; }
+    .result.show { display:block; }
+    .summary { display:grid; gap:10px; margin-bottom:25px; }
+    .summary div { padding:14px 15px; border-left:4px solid #9bbfbc; border-radius:0 10px 10px 0; background:#f1f7f6; font-size:14px; line-height:1.7; }
+    .summary b { color:var(--teal); }
+    .family { margin:22px 0; padding:18px; border-radius:16px; background:#fff7e8; }
+    .family h3 { margin:0 0 6px; font-size:17px; line-height:1.5; }
+    .pick { width:100%; margin-top:10px; padding:13px 14px; border:1px solid #d8c7a2; border-radius:11px; color:#54472f; background:#fffdfa; text-align:left; font-size:14px; line-height:1.55; }
+    .pick.selected { color:#fff; border-color:#8c7240; background:#8c7240; }
+    .picked { display:none; margin:15px 0 0; color:#5a624b; font-size:14px; }
+    .picked.show { display:block; }
+    .copy { display:block; width:100%; margin-top:10px; padding:11px; border:1px solid #8c7240; border-radius:10px; color:#68552f; background:transparent; font-weight:700; }
+    .learn { padding:17px 0 0; border-top:1px solid var(--line); }
+    .learn h3 { margin:0 0 5px; font-size:16px; }
+    .learn a { color:var(--teal); font-weight:700; overflow-wrap:anywhere; }
+    .about { margin:24px 0 0; padding-top:15px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; line-height:1.7; }
+    .about summary { cursor:pointer; color:var(--ink); font-weight:700; font-size:14px; }
+    .about dl { display:grid; grid-template-columns:4.8em 1fr; gap:6px 10px; margin:12px 0 0; }
+    .about dt { color:#3f7476; font-weight:700; }
+    .about dd { margin:0; word-break:keep-all; overflow-wrap:anywhere; }
+    @media (max-width:350px) { main { padding-inline:16px; } header { padding-inline:16px; } .bottom { padding-inline:16px; } .steps { font-size:10px; } h1 { font-size:28px; } .prev { flex-basis:82px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">처음 듣는 연명의료</div>
+      <div class="steps" aria-label="진행 단계"><span class="step">질문1</span><span class="step">질문2</span><span class="step">질문3</span><span class="step">퀴즈</span><span class="step">정리</span></div>
+      <div class="progress" aria-hidden="true"><i></i></div>
+    </header>
+    <main>
+      <section class="screen active" data-step="0">
+        <div class="visual"><img src="img/c0.png" alt="안내 표지 그림" onerror="this.classList.add('is-broken')"><div class="fallback" aria-hidden="true"><svg viewBox="0 0 180 100" fill="none"><path d="M20 76c20-45 37-23 54-43 16-19 36-9 48 7 14 18 27 10 38-8" stroke="#6f9d9f" stroke-width="5" stroke-linecap="round"/><circle cx="137" cy="29" r="13" fill="#f5c85a"/><path d="M45 79h90" stroke="#b1cfcd" stroke-width="5" stroke-linecap="round"/></svg></div></div>
+        <p class="eyebrow">사전연명의료의향서 · 3분 안내</p>
+        <h1>내 마지막 치료, 누가 정할까?</h1>
+        <p class="lead">연명의료라는 말을 처음 듣는 사람을 위해 질문 3개로 풀었어요.</p>
+        <div class="meta">질문 3개 · O/X 퀴즈 3문제 · 약 3분 · 소리가 나와요</div>
+        <p class="notice">가까운 사람이 떠오를 수 있는 내용이에요. 언제든 멈추고 쉬어도 괜찮아요.</p>
+        <p class="footnote">2026년 11월 기준 교육용 안내예요. 의료·법률 상담을 대신하지 않아요.</p>
+      </section>
+
+      <section class="screen" data-step="1">
+        <div class="visual"><img src="img/c1.png" alt="연명의료를 설명하는 그림" onerror="this.classList.add('is-broken')"><div class="fallback" aria-hidden="true"><svg viewBox="0 0 180 100" fill="none"><rect x="53" y="28" width="75" height="45" rx="8" fill="#fffdf9" stroke="#6f9d9f" stroke-width="4"/><path d="M90 37v27M76 50h28" stroke="#f0b957" stroke-width="5" stroke-linecap="round"/><path d="M32 75h116" stroke="#a6c8c6" stroke-width="5" stroke-linecap="round"/></svg></div></div>
+        <h2>질문1 — 연명의료가 뭐예요?</h2>
+        <p class="lead">치료 효과 없이 임종 기간만 늘리는 시술이에요.</p>
+        <div class="chips"><span class="chip">심폐소생술</span><span class="chip">인공호흡기</span><span class="chip">혈액투석</span><span class="chip">항암제 투여</span><span class="chip">체외생명유지술(에크모)</span><span class="chip">수혈</span><span class="chip">혈압상승제 투여</span><span class="chip dotted">그 밖에 담당의사가 판단한 시술</span></div>
+        <p class="footnote">'임종과정'은 회생 가능성이 없고, 치료해도 회복되지 않으며, 급속도로 나빠져 사망이 임박한 상태예요. 담당의사와 해당 분야 전문의 1명이 판단해요.</p>
+        <div class="caption"><div class="caption-head"><span class="caption-title">내레이션 자막</span><div class="narration-controls"><button class="pause" type="button">일시정지</button><button class="resume" type="button" disabled>이어 듣기</button><button class="restart" type="button" disabled>다시 듣기</button><button class="sound" type="button">소리 끄기</button></div></div><p>연명의료는 회복할 가능성이 없고, 치료해도 나아지지 않으며, 빠르게 나빠져 죽음이 가까운 임종과정의 환자에게 하는 시술이에요.</p><p>치료 효과 없이 임종 기간만 늘리는 것을 말하죠.</p><p>심폐소생술, 인공호흡기, 혈액투석, 항암제 투여, 체외생명유지술, 수혈, 혈압상승제 투여 등이 여기에 들어가요.</p></div>
+      </section>
+
+      <section class="screen" data-step="2">
+        <div class="visual"><img src="img/c2.png" alt="등록기관 상담을 설명하는 그림" onerror="this.classList.add('is-broken')"><div class="fallback" aria-hidden="true"><svg viewBox="0 0 180 100" fill="none"><path d="M54 72V35h72v37" fill="#fffdf9" stroke="#6f9d9f" stroke-width="4"/><path d="M48 72h84M72 35v37M108 35v37" stroke="#a6c8c6" stroke-width="4"/><circle cx="90" cy="22" r="10" fill="#f5c85a"/></svg></div></div>
+        <h2>질문2 — 누가, 어디서 써요?</h2>
+        <p class="lead">19세 이상 누구나, 등록기관에서 상담받고 써요.</p>
+        <ul><li>보건복지부가 지정한 사전연명의료의향서 등록기관에 신분증을 들고 방문해요.</li><li>상담사에게 충분히 설명을 듣고 작성하며, 비용은 들지 않아요.</li><li>연명의료 정보처리시스템에 등록되어야 효력이 생겨요.</li><li>말기·임종과정 환자가 담당의사와 쓰는 '연명의료계획서'와는 다른 문서예요.</li><li>누적 등록은 320만 건을 넘었어요(보건복지부, 2026년 11월 발표).</li></ul>
+        <div class="caption"><div class="caption-head"><span class="caption-title">내레이션 자막</span><div class="narration-controls"><button class="pause" type="button">일시정지</button><button class="resume" type="button" disabled>이어 듣기</button><button class="restart" type="button" disabled>다시 듣기</button><button class="sound" type="button">소리 끄기</button></div></div><p>사전연명의료의향서는 열아홉 살 이상이면 누구나, 건강할 때 미리 쓸 수 있어요.</p><p>보건복지부가 지정한 등록기관에 신분증을 가지고 가서, 상담사에게 충분히 설명을 듣고 작성해요.</p><p>비용은 들지 않아요.</p><p>이미 말기나 임종과정에 있는 환자가 담당의사와 함께 쓰는 연명의료계획서와는 다른 문서예요.</p></div>
+      </section>
+
+      <section class="screen" data-step="3">
+        <div class="visual"><img src="img/c3.png" alt="의향 변경을 설명하는 그림" onerror="this.classList.add('is-broken')"><div class="fallback" aria-hidden="true"><svg viewBox="0 0 180 100" fill="none"><path d="M63 29h44a7 7 0 0 1 7 7v39H63z" fill="#fffdf9" stroke="#6f9d9f" stroke-width="4"/><path d="M74 45h28M74 56h20" stroke="#a6c8c6" stroke-width="4" stroke-linecap="round"/><path d="M48 63a21 21 0 0 0 20 20" stroke="#f0b957" stroke-width="5" stroke-linecap="round"/><path d="m48 71 0-8 8 0" stroke="#f0b957" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        <h2>질문3 — 쓰면 치료를 다 끊나요? 마음이 바뀌면요?</h2>
+        <p class="lead">의사의 판단이 있어야 적용되고, 언제든 바꿀 수 있어요.</p>
+        <ul><li>임종과정이라는 판단과 의사의 의향서 확인을 거친 뒤에 적용돼요.</li><li>연명의료를 하지 않거나 멈춰도 통증 완화, 영양분·물·산소 공급은 계속돼요.</li><li>언제든 등록기관에서 변경·철회할 수 있고, 철회는 본인 인증 후 온라인으로도 돼요.</li></ul>
+        <div class="caption"><div class="caption-head"><span class="caption-title">내레이션 자막</span><div class="narration-controls"><button class="pause" type="button">일시정지</button><button class="resume" type="button" disabled>이어 듣기</button><button class="restart" type="button" disabled>다시 듣기</button><button class="sound" type="button">소리 끄기</button></div></div><p>의향서를 썼다고 바로 치료가 멈추지는 않아요.</p><p>의사가 임종과정이라고 판단하고, 의향서 내용을 확인한 뒤에야 적용돼요.</p><p>연명의료를 하지 않거나 멈추더라도 통증을 줄이는 치료와 영양분, 물, 산소 공급은 계속돼요.</p><p>그리고 마음이 바뀌면 언제든 바꾸거나 철회할 수 있어요.</p></div>
+      </section>
+
+      <section class="screen" data-step="4">
+        <p class="eyebrow">O/X 퀴즈</p><h2>세 문장으로 확인해 볼까요?</h2><p class="quiz-intro">답을 고르면 바로 정답과 해설이 보여요.</p>
+        <div class="question" data-answer="X"><span class="q-number">1 / 3</span><div class="q-text">사전연명의료의향서는 65세 이상만 쓸 수 있다.</div><div class="choices"><button class="choice" type="button">O</button><button class="choice" type="button">X</button></div><div class="answer"><strong>정답: X</strong> / 19세 이상이면 누구나, 건강할 때 미리 쓸 수 있어요.</div></div>
+        <div class="question" data-answer="X"><span class="q-number">2 / 3</span><div class="q-text">의향서를 쓰면 통증을 줄이는 치료도 받을 수 없다.</div><div class="choices"><button class="choice" type="button">O</button><button class="choice" type="button">X</button></div><div class="answer"><strong>정답: X</strong> / 연명의료를 하지 않거나 멈춰도 통증 완화와 영양분·물·산소 공급은 계속돼요(연명의료결정법 제19조).</div></div>
+        <div class="question" data-answer="O"><span class="q-number">3 / 3</span><div class="q-text">한 번 쓴 의향서도 마음이 바뀌면 바꾸거나 철회할 수 있다.</div><div class="choices"><button class="choice" type="button">O</button><button class="choice" type="button">X</button></div><div class="answer"><strong>정답: O</strong> / 언제든 등록기관에서 바꾸거나 철회할 수 있고, 철회는 본인 인증 후 온라인으로도 돼요.</div></div>
+        <div class="result" aria-live="polite"></div>
+      </section>
+
+      <section class="screen" data-step="5">
+        <p class="eyebrow">정리</p><h2>기억할 세 가지</h2>
+        <div class="summary"><div><b>연명의료</b> — 치료 효과 없이 임종 기간만 늘리는 시술</div><div><b>의향서</b> — 19세 이상 누구나, 등록기관에서 상담 후 작성</div><div><b>써도</b> — 통증 완화와 기본 돌봄은 계속, 마음이 바뀌면 언제든 철회</div></div>
+        <div class="family"><h3>가족에게 물어볼 질문을 하나 골라 보세요</h3><p class="footnote">국회 분석(2025년 9월)에 따르면 연명의료 중단 결정의 절반 가까이는 환자 가족이 대신 내렸어요.</p><button class="pick" type="button">연명의료라는 말, 들어본 적 있어?</button><button class="pick" type="button">마지막에 어떤 치료까지 받고 싶은지 생각해 본 적 있어?</button><button class="pick" type="button">만약 내가 대신 정해야 한다면, 무엇을 가장 먼저 생각해 주면 좋겠어?</button><div class="picked" aria-live="polite">골랐어요. 오늘 저녁에 한 번 물어봐도 좋아요.<button class="copy" type="button">질문 복사</button></div></div>
+        <div class="learn"><h3>더 알아보기</h3><a href="https://www.lst.go.kr/addt/composableorgan.do" target="_blank" rel="noopener">가까운 등록기관 찾기 (국립연명의료관리기관 연명의료정보포털, www.lst.go.kr)</a><p class="footnote">문의 1855-0075 · 평일 9시~18시. 내 상황에 맞는 판단은 등록기관 상담사나 의료진과 이야기하세요.</p></div>
+        <details class="about"><summary>이 작품에 대하여</summary><dl>
+          <dt>제작</dt><dd>김연신 (간호학과) · 2026년 11월 · 「AI와 디지털 아츠」 기말 프로젝트</dd>
+          <dt>글·구성</dt><dd>기획, 대상과 질문 선정, 최종 문장 확정: 김연신 / 기획 초안·설명 문장·내레이션 원고 초안: Claude(AI). 사실은 아래 공식 자료와 대조했습니다.</dd>
+          <dt>그림</dt><dd>Google Gemini로 생성 (프롬프트는 제작자가 작성)</dd>
+          <dt>음성</dt><dd>기기의 음성 합성(TTS, Web Speech API)이 읽습니다. 목소리는 기기와 브라우저마다 다르고, 한국어 목소리가 없으면 자막으로 보여 줍니다.</dd>
+          <dt>코드</dt><dd>OpenAI Codex로 생성, 휴대폰과 PC에서 김연신이 점검. 이 표기 상자는 Claude가 추가했습니다.</dd>
+          <dt>글꼴</dt><dd>Gowun Batang, Noto Sans KR · SIL Open Font License 1.1 · fonts.google.com</dd>
+          <dt>출처</dt><dd>국립연명의료관리기관 연명의료정보포털(www.lst.go.kr) / 「호스피스·완화의료 및 임종과정에 있는 환자의 연명의료결정에 관한 법률」 제2조·제19조(국가법령정보센터 www.law.go.kr) / 보건복지부 2026년 호스피스·연명의료 시행계획(2026.6.2) / 사전연명의료의향서 누적 등록 현황(보건복지부, 2026.11.5) / 연명의료 중단 결정 주체 분석(국회, 2025.9 보도)</dd>
+          <dt>AI 활용</dt><dd>그림과 코드는 생성형 AI로 만들었고, 원고는 AI 초안을 제작자가 공식 자료와 대조해 고쳤습니다. 내레이션은 기기 TTS가 읽습니다.</dd>
+          <dt>이용</dt><dd>비영리 교육 목적이라면 자유롭게 써도 됩니다. 제도는 바뀔 수 있으니 최신 내용은 연명의료정보포털에서 확인하세요.</dd>
+        </dl></details>
+      </section>
+    </main>
+    <nav class="bottom" aria-label="화면 이동"><button class="nav prev only-hidden" type="button">이전</button><button class="nav next" type="button">시작하기</button></nav>
+  </div>
+  <script>
+    (() => {
+      const screens=[...document.querySelectorAll('.screen')], steps=[...document.querySelectorAll('.step')], bar=document.querySelector('.progress i');
+      const prev=document.querySelector('.prev'), next=document.querySelector('.next'); let current=0, score=0, solved=0, selectedQuestion='';
+      const labels=['시작하기','다음','다음','퀴즈 풀기','정리 보기','처음부터'];
+      let voices=[], narration={id:0,index:0,paused:false,done:false,muted:false,timers:[],caption:null};
+      const questionCaption=i=>screens[i]?.querySelector('.caption');
+      function loadVoices(){ voices=('speechSynthesis' in window)?speechSynthesis.getVoices():[]; }
+      loadVoices(); if('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged',loadVoices);
+      function pickVoice(){ const ko=voices.filter(v=>v.lang.toLowerCase().startsWith('ko')&&(!navigator.onLine?v.localService:true)); return ko.sort((a,b)=>/natural|online|google/i.test(b.name)-/natural|online|google/i.test(a.name))[0]; }
+      function clearNarration(){ narration.id++; narration.timers.forEach(clearTimeout); narration.timers=[]; if('speechSynthesis' in window) speechSynthesis.cancel(); }
+      function later(fn,ms){ const timer=setTimeout(()=>{ narration.timers=narration.timers.filter(t=>t!==timer); fn(); },ms); narration.timers.push(timer); return timer; }
+      function setCaptionState(caption,index){ const lines=[...caption.querySelectorAll('p')]; lines.forEach((p,i)=>p.classList.toggle('read',i<index)); lines.forEach((p,i)=>p.classList.toggle('reading',i===index)); }
+      function setProgress(index,total){ const start=Math.max(0,current-1); bar.style.width=`${((start+(total?index/total:0))/5)*100}%`; }
+      function controls(){ const c=narration.caption; if(!c) return; c.querySelector('.pause').disabled=narration.paused||narration.done; c.querySelector('.resume').disabled=!narration.paused; c.querySelector('.restart').disabled=!narration.done; c.querySelector('.sound').textContent=narration.muted?'소리 켜기':'소리 끄기'; }
+      function fallback(reason){ const c=narration.caption, id=narration.id; if(!c||id!==narration.id) return; c.querySelector('.caption-title').textContent=reason; const lines=[...c.querySelectorAll('p')]; const play=()=>{ if(id!==narration.id||narration.paused) return; if(narration.index>=lines.length) return finishNarration(id); setCaptionState(c,narration.index); setProgress(narration.index,lines.length); const duration=Math.max(650,lines[narration.index].textContent.replace(/\s/g,'').length*170); later(()=>{ if(id!==narration.id) return; narration.index++; play(); },duration); }; play(); }
+      function finishNarration(id){ if(id!==narration.id) return; narration.done=true; narration.paused=false; const c=narration.caption, lines=[...c.querySelectorAll('p')]; setCaptionState(c,lines.length); setProgress(lines.length,lines.length); controls(); later(()=>{ if(id===narration.id&&current>=1&&current<=3) show(current+1); },1000); }
+      function speakSentence(attempt=0){ const c=narration.caption, id=narration.id, lines=[...c.querySelectorAll('p')]; if(id!==narration.id||narration.paused) return; if(narration.index>=lines.length) return finishNarration(id); setCaptionState(c,narration.index); setProgress(narration.index,lines.length); const voice=pickVoice(); if(narration.muted) return fallback('소리가 꺼져 있어 자막으로 보여 드려요'); if(!voice||!('speechSynthesis' in window)) return fallback('이 기기에서는 소리가 나지 않아 자막으로 보여 드려요'); let started=false, settled=false; const utterance=new SpeechSynthesisUtterance(lines[narration.index].textContent); utterance.lang=voice.lang; utterance.voice=voice; utterance.rate=.93;
+        const timeout=later(()=>{ if(id!==narration.id||started||settled) return; settled=true; speechSynthesis.cancel(); if(attempt===0) speakSentence(1); else fallback('이 기기에서는 소리가 나지 않아 자막으로 보여 드려요'); },2500);
+        utterance.onstart=()=>{ if(id===narration.id){ started=true; clearTimeout(timeout); narration.timers=narration.timers.filter(t=>t!==timeout); } };
+        utterance.onend=()=>{ if(id!==narration.id||!started||narration.paused||settled) return; settled=true; narration.index++; speakSentence(); };
+        utterance.onerror=()=>{ if(id!==narration.id||narration.paused||settled) return; settled=true; clearTimeout(timeout); narration.timers=narration.timers.filter(t=>t!==timeout); if(attempt===0) speakSentence(1); else fallback('이 기기에서는 소리가 나지 않아 자막으로 보여 드려요'); };
+        speechSynthesis.speak(utterance);
+      }
+      function startNarration(from=0){ clearNarration(); const caption=questionCaption(current); if(!caption) return; narration={id:narration.id,index:from,paused:false,done:false,muted:narration.muted,timers:[],caption}; caption.querySelector('.caption-title').textContent='내레이션 자막'; setCaptionState(caption,from); controls(); speakSentence(); }
+      function show(index){ clearNarration(); current=index; screens.forEach((s,i)=>s.classList.toggle('active',i===current)); steps.forEach((s,i)=>s.classList.toggle('active',current>0&&i===current-1)); bar.style.width=`${Math.min(Math.max(current-1,0),5)*20}%`; prev.classList.toggle('only-hidden',current===0); next.textContent=labels[current]; next.disabled=current===4&&solved<3; window.scrollTo({top:0,behavior:'smooth'}); if(current>=1&&current<=3) startNarration(); }
+      function resetQuiz(){ score=0; solved=0; document.querySelectorAll('.question').forEach(card=>{ delete card.dataset.solved; card.querySelectorAll('.choice').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong')}); card.querySelector('.answer').classList.remove('show'); }); document.querySelector('.result').classList.remove('show'); }
+      next.addEventListener('click',()=>{ if(current===5){ resetQuiz(); show(0); } else show(current+1); });
+      prev.addEventListener('click',()=>show(Math.max(0,current-1)));
+      document.querySelectorAll('.caption').forEach(caption=>{
+        caption.querySelector('.pause').addEventListener('click',()=>{ if(caption!==narration.caption||narration.done) return; narration.paused=true; clearNarration(); controls(); });
+        caption.querySelector('.resume').addEventListener('click',()=>{ if(caption!==narration.caption||!narration.paused) return; narration.paused=false; narration.id++; narration.timers=[]; controls(); speakSentence(); });
+        caption.querySelector('.restart').addEventListener('click',()=>{ if(caption!==narration.caption) return; startNarration(0); });
+        caption.querySelector('.sound').addEventListener('click',()=>{ if(caption!==narration.caption) return; narration.muted=!narration.muted; const at=narration.index; startNarration(at); });
+      });
+      window.addEventListener('pagehide',clearNarration);
+      document.querySelectorAll('.question').forEach(card=>card.querySelectorAll('.choice').forEach(button=>button.addEventListener('click',()=>{
+        if(card.dataset.solved) return; card.dataset.solved='true'; solved++; const answer=card.dataset.answer, correct=button.textContent===answer; if(correct) score++;
+        card.querySelectorAll('.choice').forEach(b=>{b.disabled=true; b.classList.add(b.textContent===answer?'correct':'wrong');}); card.querySelector('.answer').classList.add('show');
+        if(solved===3){ const r=document.querySelector('.result'); r.classList.add('show'); r.textContent=`3문제 중 ${score}개 맞혔어요. ${score>=2?'핵심을 잘 잡았어요. 정리 화면에서 가족에게 물어볼 질문을 골라 보세요.':'질문 화면을 한 번 더 보면 금방 잡혀요. 이전 단추로 돌아갈 수 있어요.'}`; next.disabled=false; }
+      })));
+      document.querySelectorAll('.pick').forEach(button=>button.addEventListener('click',()=>{ document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('selected',b===button)); selectedQuestion=button.textContent; document.querySelector('.picked').classList.add('show'); }));
+      document.querySelector('.copy').addEventListener('click',async e=>{ try { await navigator.clipboard.writeText(selectedQuestion); e.currentTarget.textContent='복사했어요'; } catch { e.currentTarget.textContent='복사할 수 없어요'; } });
+    })();
+  </script>
+</body>
+</html>
